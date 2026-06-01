@@ -1,0 +1,40 @@
+const { Router } = require('express');
+const { body } = require('express-validator');
+const controller = require('./auth.controller');
+const validate = require('../../middleware/validate');
+const authMiddleware = require('../../middleware/auth');
+
+const router = Router();
+
+// Validation rules
+const registerRules = [
+    body('name')
+        .trim()
+        .notEmpty().withMessage('Name is required')
+        .isLength({ min: 2, max: 100 }).withMessage('Name must be 2-100 characters'),
+    body('email')
+        .trim()
+        .notEmpty().withMessage('Email is required')
+        .isEmail().withMessage('Must be a valid email')
+        .normalizeEmail(),
+    body('password')
+        .notEmpty().withMessage('Password is required')
+        .isLength({ min: 6 }).withMessage('Password must be at least 6 characters')
+        .matches(/\d/).withMessage('Password must contain at least one number'),
+];
+
+const loginRules = [
+    body('email')
+        .trim()
+        .notEmpty().withMessage('Email is required')
+        .isEmail().withMessage('Must be a valid email')
+        .normalizeEmail(),
+    body('password')
+        .notEmpty().withMessage('Password is required'),
+];
+
+router.post('/register', registerRules, validate, controller.register);
+router.post('/login', loginRules, validate, controller.login);
+router.get('/me', authMiddleware, controller.getMe);
+
+module.exports = router;
